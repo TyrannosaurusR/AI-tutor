@@ -1,0 +1,83 @@
+{% extends "core/base.html" %}
+{% block title %}{% if slide.title %}{{ slide.title }}{% elif concept %}{{ concept.name }}{% else %}{{ doc.chapter_label }} 綜覽{% endif %}{% endblock %}
+{% block content %}
+  <p><a href="{% url 'core:dashboard' doc.id %}">← {{ doc.chapter_label }} {{ doc.chapter_title }}</a></p>
+  <h1 style="margin:0">{% if slide.title %}{{ slide.title }}{% elif concept %}{{ concept.name }}{% else %}{{ doc.chapter_label }} {{ doc.chapter_title }}{% endif %}</h1>
+  {% if slide.title_en and slide.title_en != slide.title %}
+    <p class="muted" style="margin:2px 0 4px">{{ slide.title_en }}</p>
+  {% endif %}
+  {% if slide.page_citations %}
+    <p class="muted" style="margin:0 0 8px">
+      {% for cite in slide.page_citations %}{{ cite.doc }} pp.{% for p in cite.pages %}{{ p }}{% if not forloop.last %}, {% endif %}{% endfor %}{% if not forloop.last %}　·　{% endif %}{% endfor %}
+    </p>
+  {% endif %}
+
+  {% for img in slide.images %}
+    <figure style="margin:12px 0">
+      <img src="{{ MEDIA_URL }}{{ img.filename }}" alt="{{ img.alt }}"
+           style="max-width:100%;border:1px solid var(--line);border-radius:8px">
+      {% if img.alt %}<figcaption class="muted" style="margin-top:4px">{{ img.alt }}</figcaption>{% endif %}
+    </figure>
+  {% endfor %}
+
+  <style>
+    #md-content img { max-width:100%; height:auto; display:block; margin:12px auto;
+                      border:1px solid var(--line); border-radius:8px; }
+    #md-content em { color:var(--muted); }
+    #md-content blockquote { border-left:3px solid var(--line); margin:6px 0; padding:2px 12px;
+                             color:var(--muted); background:#fafafa; }
+  </style>
+  <div id="md-content" class="lesson" style="background:#fff">{{ slide.content_md|default:"（尚未生成投影片內容。回章節頁稍候。）" }}</div>
+
+  <div class="lesson" style="display:flex;gap:14px;flex-wrap:wrap;align-items:center">
+    {% if concept %}
+      <a href="{% url 'core:quiz' concept.id %}">📝 Test this slide →</a>
+      <a href="{% url 'core:feynman' concept.id %}">🗣 Feynman this slide →</a>
+      {% if state %}<span class="chip {{ state.status }}">{{ state.get_status_display }} · {{ state.mastery|floatformat:2 }}</span>{% endif %}
+    {% else %}
+      <a href="{% url 'core:chapter_test' doc.id %}">📝 測驗本章 →</a>
+      <a href="{% url 'core:exercises' doc.id %}">📄 本章課本真題 →</a>
+    {% endif %}
+  </div>
+
+  {% if concept %}
+  <nav class="lesson" style="display:flex;justify-content:space-between">
+    {% if prev_id %}<a href="{% url 'core:slide_detail' prev_id %}">← Prev</a>{% else %}<span></span>{% endif %}
+    {% if next_id %}<a href="{% url 'core:slide_detail' next_id %}">Next →</a>{% else %}<span></span>{% endif %}
+  </nav>
+  {% endif %}
+
+  <script>
+    (function () {
+      var el = document.getElementById('md-content');
+      if (!el || !window.marked) return;
+      var raw = el.textContent;
+
+      // 先把數學區塊抽走換成 placeholder，否則 markdown 會把 $..$ 內的 _ 當斜體、{} 吃掉
+      // （例如 \sum_{i} 會被拆成 \sum{i}），導致 KaTeX 解析失敗 → LaTeX 跑版。
+      var math = [];
+      function stash(m) { math.push(m); return '@@KMATH' + (math.length - 1) + '@@'; }
+      raw = raw.replace(/\$\$[\s\S]+?\$\$/g, stash);   // display 先（可跨行）
+      raw = raw.replace(/\$[^\$\n]+?\$/g, stash);       // inline 後
+      var html = marked.parse(raw);
+      // 還原數學（placeholder 不含 markdown 特殊字元，會原樣保留）
+      html = html.replace(/@@KMATH(\d+)@@/g, function (_, i) { return math[i]; });
+      el.innerHTML = html;
+
+      function renderMath() {
+        if (window.renderMathInElement) {
+          renderMathInElement(el, {
+            delimiters: [
+              {left: "$$", right: "$$", display: true},
+              {left: "$",  right: "$",  display: false}
+            ],
+            throwOnError: false
+          });
+        } else {
+          setTimeout(renderMath, 80);
+        }
+      }
+      renderMath();
+    })();
+  </script>
+{% endblock %}

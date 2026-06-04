@@ -1,0 +1,41 @@
+{% extends "core/base.html" %}
+{% block title %}費曼：{{ concept.name }}{% endblock %}
+{% block content %}
+  <p><a href="{% url 'core:slide_detail' concept.id %}">← 回投影片：{{ concept.name }}</a>　|
+     <a href="{% url 'core:quiz' concept.id %}">去測驗</a></p>
+  <h2 style="margin:0">費曼：{{ concept.name }}</h2>
+  <p class="muted">你來當老師，用最簡單的話把這個概念教給「AI 新手」，它會追問你講不清楚的地方。</p>
+
+  <div id="chat" class="chat">
+    {% include "core/_fey_messages.html" %}
+  </div>
+
+  {% if not messages %}
+    <div hx-post="{% url 'core:feynman_start' concept.id %}"
+         hx-trigger="load" hx-target="#chat" hx-swap="beforeend" hx-indicator="#spin"></div>
+  {% endif %}
+
+  <form class="composer"
+        hx-post="{% url 'core:feynman_send' concept.id %}"
+        hx-target="#chat" hx-swap="beforeend"
+        hx-disabled-elt="find button"
+        hx-on::after-request="this.reset()">
+    <input name="text" autocomplete="off" placeholder="用你自己的話解釋…" required>
+    <button type="submit">送出</button>
+    <span id="spin" class="htmx-indicator">新手思考中…</span>
+  </form>
+
+  <div style="margin-top:12px">
+    <button hx-post="{% url 'core:feynman_assess' concept.id %}" hx-target="#feyassess"
+            hx-swap="outerHTML" hx-disabled-elt="this" hx-indicator="#aspin">結束並評估我的理解</button>
+    <span id="aspin" class="htmx-indicator">評估中…</span>
+  </div>
+  <div id="feyassess"></div>
+
+  <script>
+    document.body.addEventListener('htmx:afterSwap', function (e) {
+      var chat = document.getElementById('chat');
+      if (chat) chat.scrollTop = chat.scrollHeight;
+    });
+  </script>
+{% endblock %}

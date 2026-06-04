@@ -1,0 +1,15 @@
+{% extends "core/base.html" %}
+{% block title %}測驗：{{ doc.chapter_label }}{% endblock %}
+{% block content %}
+  <p><a href="{% url 'core:dashboard' doc.id %}">← {{ doc.chapter_label }} {{ doc.chapter_title }}</a></p>
+  <h2 style="margin:0">快速測驗：{{ doc.chapter_label }} {{ doc.chapter_title }}</h2>
+  <p class="muted">本章各概念混合出題（單選）。讀完課本再來測，檢核哪裡沒讀懂。</p>
+
+  <div id="quizbox">
+    <form hx-post="{% url 'core:chapter_test_start' doc.id %}" hx-target="#quizbox" hx-swap="innerHTML"
+          hx-disabled-elt="find button" hx-indicator="#sp">
+      <button type="submit">開始測驗</button>
+      <span id="sp" class="htmx-indicator">出題中…</span>
+    </form>
+  </div>
+{% endblock %}

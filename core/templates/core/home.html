@@ -1,0 +1,28 @@
+{% extends "core/base.html" %}
+{% block content %}
+  <h1>我的課程</h1>
+  {% if due_count %}
+    <p class="due">今天有 {{ due_count }} 個概念該複習了。</p>
+  {% endif %}
+  {% for c in courses %}
+    <a class="card"
+       {% if c.chaptered %}href="{% url 'core:course' c.name %}"
+       {% elif c.spine %}href="{% url 'core:dashboard' c.spine.id %}"{% endif %}>
+      <h3 style="margin:0 0 4px">{{ c.name }}</h3>
+      {% if c.ready %}
+        <div class="bar"><div class="fill" style="width: {{ c.pct }}%"></div></div>
+        <div class="muted">
+          {% if c.chaptered %}{{ c.n_chapters }} 章 · {% endif %}
+          {{ c.mastered }}/{{ c.total }} 概念已掌握（{{ c.pct }}%）
+        </div>
+      {% elif c.chaptered %}
+        <div class="muted">{{ c.n_chapters }} 章，尚未分析。執行
+          <code>analyze_chapters {{ c.name }}</code>。</div>
+      {% else %}
+        <div class="muted">尚未建立課程。</div>
+      {% endif %}
+    </a>
+  {% empty %}
+    <p class="muted">還沒有教材。在 <code>data/</code> 下為每門課開資料夾，放入教材後 ingest。</p>
+  {% endfor %}
+{% endblock %}

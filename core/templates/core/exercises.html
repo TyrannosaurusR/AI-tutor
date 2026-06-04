@@ -1,0 +1,30 @@
+{% extends "core/base.html" %}
+{% block title %}課本習題：{{ doc.name }}{% endblock %}
+{% block content %}
+  <p><a href="{% url 'core:dashboard' doc.id %}">← {{ doc.name }}</a></p>
+  <h1>課本習題（{{ total }} 題）</h1>
+  {% for ch in chapters %}
+    <h2 style="margin:18px 0 6px">{{ ch.name }}</h2>
+    {% for ex in ch.items %}
+      <div class="lesson">
+        <div><strong>{{ ex.number }}</strong>
+          {% if ex.kind == "solved" %}<span class="chip mastered">有解答</span>{% endif %}
+          {% if ex.page %}<span class="muted">（p.{{ ex.page }}）</span>{% endif %}
+        </div>
+        <div style="margin:6px 0;white-space:pre-wrap">{{ ex.statement }}</div>
+        <div id="exbox-{{ ex.id }}">
+          <form hx-post="{% url 'core:exercise_grade' ex.id %}"
+                hx-target="#exbox-{{ ex.id }}" hx-swap="innerHTML"
+                hx-disabled-elt="find button" hx-indicator="#sp-{{ ex.id }}">
+            <textarea name="text" rows="3" style="width:100%;padding:8px;border:1px solid #e3e6ea;border-radius:8px" placeholder="作答…"></textarea>
+            <button type="submit">送出作答</button>
+            <span id="sp-{{ ex.id }}" class="htmx-indicator">批改中…</span>
+          </form>
+        </div>
+      </div>
+    {% endfor %}
+  {% empty %}
+    <p class="muted">這份教材還沒擷取習題。執行
+      <code>python manage.py extract_exercises {{ doc.id }}</code>。</p>
+  {% endfor %}
+{% endblock %}

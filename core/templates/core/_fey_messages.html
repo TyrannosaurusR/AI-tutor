@@ -1,0 +1,6 @@
+{% for m in messages %}
+  <div class="msg {{ m.role }}">
+    <div class="who">{% if m.role == "learner" %}你（老師）{% else %}AI 新手{% endif %}</div>
+    <div class="bubble">{{ m.text }}</div>
+  </div>
+{% endfor %}

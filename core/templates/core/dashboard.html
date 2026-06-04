@@ -1,0 +1,121 @@
+{% extends "core/base.html" %}
+{% block title %}{{ doc.chapter_label|default:doc.name }}{% endblock %}
+{% block content %}
+{% if doc.is_chapter %}
+  {# ===== 章節深度投影片清單 ===== #}
+  <p><a href="{% url 'core:course' doc.course %}">← {{ doc.course }}</a></p>
+  <h1>{{ doc.chapter_label }}　{{ doc.chapter_title }}</h1>
+  <div class="bar"><div class="fill" style="width: {{ pct }}%"></div></div>
+  <p class="muted">{{ mastered }} / {{ total }} 概念已掌握（{{ pct }}%）{% if page_hint %}　·　{{ page_hint }}{% endif %}</p>
+
+  <div class="lesson" style="background:#fafbfc">
+    <strong>學習主體 = 自己讀課本+做筆記</strong>
+    <p class="muted" style="margin:6px 0">
+      課本仍是主體；先把章節讀過、整理自己的筆記{% if page_hint %}（{{ page_hint }}）{% endif %}。
+      下面的「深度投影片」是 AI 從本章教材整理出的補強教材，逐張慢慢讀；測驗用來驗收。
+    </p>
+    {% if doc.outline %}
+      <details><summary class="muted">本章大綱（對照你讀到哪）</summary>
+        <ul style="margin:6px 0 0">{% for o in doc.outline %}<li>{{ o }}</li>{% endfor %}</ul>
+      </details>
+    {% endif %}
+  </div>
+
+  {% if doc.chapter_overview %}
+    <a class="card" href="{% url 'core:chapter_overview' doc.id %}"
+       style="border-color:var(--brand);background:#f5f9ff">
+      <strong>📖 本章綜覽（涵蓋全章・公式完整）→</strong>
+      <div class="muted" style="margin-top:4px">一張讀完整章：AI 從投影片＋課本整理，含公式與圖。建議從這張讀起。</div>
+    </a>
+    <details class="lesson">
+      <summary class="muted">細項投影片（{{ slides|length }} 張，可逐張個別測驗/費曼）</summary>
+      <ul class="concepts" style="margin-top:8px">
+        {% for s in slides %}
+          <li>
+            <span><a href="{% url 'core:slide_detail' s.c.id %}">{{ forloop.counter }}. {{ s.c.name }}</a>
+              {% if not s.has_slide %}<span class="chip not_started" style="margin-left:6px">未生成</span>{% endif %}</span>
+            <span class="chip {{ s.state.status|default:'not_started' }}">{{ s.pct }}%</span>
+          </li>
+        {% endfor %}
+      </ul>
+    </details>
+  {% else %}
+    <div class="lesson">
+      <strong>本章深度投影片（逐張閱讀）</strong>
+      <ul class="concepts">
+        {% for s in reading %}
+          <li>
+            <span>
+              <a href="{% url 'core:slide_detail' s.c.id %}">{{ forloop.counter }}. {{ s.c.name }}</a>
+              {% if not s.has_slide %}<span class="chip not_started" style="margin-left:6px">未生成</span>{% endif %}
+            </span>
+            <span class="chip {{ s.state.status|default:'not_started' }}">{{ s.pct }}%</span>
+          </li>
+        {% empty %}
+          <li class="muted">尚未分析出概念。先在下方「分析/規劃進度」啟動。</li>
+        {% endfor %}
+      </ul>
+    </div>
+  {% endif %}
+
+  <div class="lesson">
+    <strong>章節評量</strong>
+    <div style="margin-top:6px">
+      <a href="{% url 'core:chapter_test' doc.id %}">快速測驗（本章概念混合 MCQ）→</a>
+      {% if chapter_ex_count %}<br><a href="{% url 'core:exercises' doc.id %}">課本真題（{{ chapter_ex_count }} 題）→</a>{% endif %}
+    </div>
+  </div>
+
+  {% if due or weak %}
+    <div class="lesson">
+      <strong>該複習 / 較弱</strong>
+      {% if due %}<div class="muted" style="margin-top:6px">今天該複習：</div>
+        {% for x in due %}<a class="chip learning" href="{% url 'core:slide_detail' x.c.id %}">{{ x.c.name }}</a> {% endfor %}{% endif %}
+      {% if weak %}<div class="muted" style="margin-top:6px">較弱：</div>
+        {% for x in weak %}<a class="chip not_started" href="{% url 'core:slide_detail' x.c.id %}">{{ x.c.name }}（{{ x.pct }}%）</a> {% endfor %}{% endif %}
+      <div style="margin-top:8px"><a href="{% url 'core:chapter_test' doc.id %}">再測一次 →</a></div>
+    </div>
+  {% endif %}
+
+  <details class="lesson" style="background:#fafbfc">
+    <summary class="muted">分析/規劃進度・來源教材</summary>
+    <div style="margin-top:8px">{% include "core/_progress.html" %}</div>
+    {% if sources %}
+      <ul style="margin:8px 0 0">
+        {% for s in sources %}<li>{{ s.name }}</li>{% endfor %}
+      </ul>
+    {% endif %}
+  </details>
+
+{% else %}
+  {# ===== 舊：單一骨架教材（課本/筆記等跨章教材） ===== #}
+  <p><a href="{% url 'core:home' %}">← 所有課程</a></p>
+  <h1>{{ doc.name }}</h1>
+  <div class="bar"><div class="fill" style="width: {{ pct }}%"></div></div>
+  <p class="muted">{{ mastered }} / {{ total }} 概念已掌握（{{ pct }}%）
+     {% if ex_doc %}　·　<a href="{% url 'core:exercises' ex_doc.id %}">課本習題練習 →</a>{% endif %}</p>
+
+  <div class="lesson" style="background:#fafbfc">
+    <strong>分析 / 規劃進度</strong>
+    {% include "core/_progress.html" %}
+  </div>
+
+  {% for L in lessons %}
+    <div class="lesson">
+      <h3 style="margin:0 0 6px">{{ L.lesson }}</h3>
+      {% for obj in L.lesson.objectives %}<div class="obj">（{{ obj.level }}）{{ obj.goal }}</div>{% endfor %}
+      <ul class="concepts">
+        {% for cc in L.concepts %}
+          <li>
+            <span>{{ cc.c.name }}
+              <a href="{% url 'core:slide_detail' cc.c.id %}" class="muted" style="font-size:12px">· 投影片</a>
+              <a href="{% url 'core:quiz' cc.c.id %}" class="muted" style="font-size:12px">· 測驗</a>
+              <a href="{% url 'core:feynman' cc.c.id %}" class="muted" style="font-size:12px">· 費曼</a></span>
+            <span class="chip {{ cc.state.status|default:'not_started' }}">{{ cc.status_label }} · {{ cc.pct }}%</span>
+          </li>
+        {% endfor %}
+      </ul>
+    </div>
+  {% endfor %}
+{% endif %}
+{% endblock %}

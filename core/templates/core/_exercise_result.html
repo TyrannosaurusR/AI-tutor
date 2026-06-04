@@ -1,0 +1,19 @@
+{% if result %}
+  <div class="lesson" style="background:#fafbfc">
+    <div><strong>得分 {{ result.score|floatformat:0 }}%</strong></div>
+    <div style="margin:4px 0">{{ result.feedback }}</div>
+    <details style="margin-top:6px">
+      <summary>看正確答案</summary>
+      <div style="white-space:pre-wrap;margin-top:4px">{{ result.correct_answer }}</div>
+    </details>
+  </div>
+  <form hx-post="{% url 'core:exercise_grade' ex.id %}"
+        hx-target="#exbox-{{ ex.id }}" hx-swap="innerHTML"
+        hx-disabled-elt="find button" hx-indicator="#sp-{{ ex.id }}">
+    <textarea name="text" rows="3" style="width:100%;padding:8px;border:1px solid #e3e6ea;border-radius:8px" placeholder="再試一次…"></textarea>
+    <button type="submit">再送出</button>
+    <span id="sp-{{ ex.id }}" class="htmx-indicator">批改中…</span>
+  </form>
+{% else %}
+  <div class="muted">請先作答再送出。</div>
+{% endif %}

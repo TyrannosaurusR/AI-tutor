@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}學習課業 Agent{% endblock %}</title>
+  <script src="https://unpkg.com/htmx.org@2.0.3"></script>
+  <script src="https://cdn.jsdelivr.net/npm/marked@12.0.0/marked.min.js"></script>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+  <style>
+    :root { --bg:#f6f7f9; --card:#fff; --line:#e3e6ea; --ink:#1f2328;
+            --muted:#6b7280; --brand:#2f6feb; --good:#1a9e5f; --warn:#d97706; }
+    * { box-sizing: border-box; }
+    body { margin:0; font-family: system-ui, "Microsoft JhengHei", sans-serif;
+           background:var(--bg); color:var(--ink); line-height:1.6; }
+    header { background:var(--card); border-bottom:1px solid var(--line); padding:12px 20px; }
+    header a { font-weight:700; color:var(--ink); text-decoration:none; font-size:18px; }
+    main { max-width:820px; margin:0 auto; padding:24px 20px 80px; }
+    a { color:var(--brand); }
+    .muted { color:var(--muted); font-size:14px; }
+    .card { display:block; background:var(--card); border:1px solid var(--line);
+            border-radius:12px; padding:16px 18px; margin:12px 0; text-decoration:none; color:inherit; }
+    .card:hover { border-color:var(--brand); }
+    .bar { background:var(--line); border-radius:999px; height:8px; overflow:hidden; margin:8px 0; }
+    .bar .fill { background:var(--good); height:100%; }
+    .due { background:#fff7ed; border:1px solid #fed7aa; color:var(--warn);
+           padding:10px 14px; border-radius:10px; }
+    .lesson { background:var(--card); border:1px solid var(--line); border-radius:12px;
+              padding:14px 18px; margin:14px 0; }
+    .obj { font-size:13px; color:var(--muted); margin:2px 0; }
+    ul.concepts { list-style:none; padding:0; margin:10px 0 0; }
+    ul.concepts li { display:flex; align-items:center; justify-content:space-between;
+                     padding:8px 0; border-top:1px dashed var(--line); }
+    .chip { font-size:12px; padding:2px 10px; border-radius:999px; border:1px solid var(--line); }
+    .chip.mastered { background:#e8f7ef; color:var(--good); border-color:#bbe9ce; }
+    .chip.learning { background:#eef4ff; color:var(--brand); border-color:#cfe0ff; }
+    .chip.not_started { background:#f3f4f6; color:var(--muted); }
+    .chat { background:var(--card); border:1px solid var(--line); border-radius:12px;
+            padding:16px; min-height:240px; max-height:60vh; overflow-y:auto; }
+    .msg { margin:10px 0; display:flex; flex-direction:column; }
+    .msg .who { font-size:12px; color:var(--muted); margin-bottom:2px; }
+    .msg .bubble { padding:10px 14px; border-radius:12px; max-width:85%; white-space:pre-wrap; }
+    .msg.tutor .bubble { background:#eef4ff; align-self:flex-start; }
+    .msg.learner { align-items:flex-end; }
+    .msg.learner .bubble { background:#1f2328; color:#fff; align-self:flex-end; }
+    form.composer { display:flex; gap:8px; margin-top:12px; }
+    form.composer input { flex:1; padding:10px 12px; border:1px solid var(--line);
+                          border-radius:10px; font-size:15px; }
+    form.composer button { padding:10px 18px; background:var(--brand); color:#fff;
+                           border:0; border-radius:10px; cursor:pointer; }
+    .htmx-indicator { display:none; color:var(--muted); align-self:center; }
+    .htmx-request .htmx-indicator, .htmx-request.htmx-indicator { display:inline; }
+    code { background:#eef0f3; padding:1px 6px; border-radius:6px; }
+    .learn-grid { display:flex; gap:16px; align-items:flex-start; }
+    .learn-grid .slides { flex:1 1 40%; min-width:0; max-height:72vh; overflow-y:auto;
+            background:var(--card); border:1px solid var(--line); border-radius:12px; padding:14px; }
+    .learn-grid .chatcol { flex:1 1 60%; min-width:0; }
+    .slides .src { margin-bottom:14px; }
+    .slides .src h4 { margin:0 0 4px; font-size:14px; }
+    .slides .src .body { white-space:pre-wrap; font-size:13px; color:#374151; }
+    @media (max-width:760px){ .learn-grid { flex-direction:column; } .learn-grid .slides { max-height:40vh; } }
+  </style>
+</head>
+<body hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'>
+  <header><a href="{% url 'core:home' %}">學習課業 Agent</a></header>
+  <main>{% block content %}{% endblock %}</main>
+  <script>
+    // 對 HTMX 換進來的內容（測驗題目卡、章節測驗、Feynman）渲染 KaTeX。
+    // slide_detail 是整頁、非 swap，會自己處理數學，故這裡不會重複處理它。
+    function _renderKatex(el) {
+      if (!el || !el.querySelectorAll) return;
+      if (window.renderMathInElement) {
+        try {
+          renderMathInElement(el, {
+            delimiters: [
+              {left: "$$", right: "$$", display: true},
+              {left: "$",  right: "$",  display: false}
+            ],
+            throwOnError: false
+          });
+        } catch (e) {}
+      } else {
+        setTimeout(function () { _renderKatex(el); }, 100);
+      }
+    }
+    document.body.addEventListener("htmx:afterSwap", function (e) { _renderKatex(e.target); });
+  </script>
+</body>
+</html>

@@ -1,0 +1,16 @@
+<div id="feyassess">
+  {% if result %}
+    <div class="lesson" style="background:#fafbfc">
+      <strong>評估：掌握度 {{ result.mastery|floatformat:2 }}</strong>
+      {% if state %}（更新後 {{ state.mastery|floatformat:2 }}，{{ state.get_status_display }}）{% endif %}
+      {% if result.understood %}<div style="margin-top:6px">講清楚了：</div>
+        <ul>{% for x in result.understood %}<li>{{ x }}</li>{% endfor %}</ul>{% endif %}
+      {% if result.gaps %}<div>還有漏洞：</div>
+        <ul>{% for x in result.gaps %}<li>{{ x }}</li>{% endfor %}</ul>{% endif %}
+      {% if result.misconceptions %}<div style="color:#b85450">迷思概念：</div>
+        <ul>{% for x in result.misconceptions %}<li>{{ x }}</li>{% endfor %}</ul>{% endif %}
+    </div>
+  {% else %}
+    <div class="muted">評估失敗或尚未開始對話。</div>
+  {% endif %}
+</div>

@@ -1,0 +1,29 @@
+{% extends "core/base.html" %}
+{% block title %}{{ course }}{% endblock %}
+{% block content %}
+  <p><a href="{% url 'core:home' %}">← 所有課程</a></p>
+  <h1>{{ course }}</h1>
+  <p class="muted">依考試章節組成，每章整合該章的投影片、補充教材、課本與筆記。
+    {% if ex_doc %}　·　<a href="{% url 'core:exercises' ex_doc.id %}">課本習題練習 →</a>{% endif %}</p>
+
+  {% for r in rows %}
+    <a class="card" href="{% url 'core:dashboard' r.ch.id %}">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <strong>{{ r.ch.chapter_label }}　{{ r.ch.chapter_title }}</strong>
+        {% if r.ready %}<span class="muted">{{ r.n_lessons }} 課 · {{ r.mastered }}/{{ r.total }}（{{ r.pct }}%）</span>
+        {% else %}<span class="chip not_started">未分析</span>{% endif %}
+      </div>
+      {% if r.ready %}<div class="bar" style="margin-top:6px"><div class="fill" style="width: {{ r.pct }}%"></div></div>{% endif %}
+      {% if r.n_supp %}<div class="muted" style="font-size:12px;margin-top:4px">含 {{ r.n_supp }} 份補充教材</div>{% endif %}
+    </a>
+  {% endfor %}
+
+  {% if cross %}
+    <details class="lesson" style="background:#fafbfc;margin-top:14px">
+      <summary>跨章教材（{{ cross|length }} 份：課本、筆記等）</summary>
+      <ul style="margin:8px 0 0">
+        {% for d in cross %}<li><a href="{% url 'core:dashboard' d.id %}">{{ d.name }}</a></li>{% endfor %}
+      </ul>
+    </details>
+  {% endif %}
+{% endblock %}

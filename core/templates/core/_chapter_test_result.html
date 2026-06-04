@@ -1,0 +1,29 @@
+<div>
+  <p><strong>答對 {{ n_correct }} / {{ total }}</strong></p>
+  {% if updates %}
+    <div class="muted">概念掌握度更新：</div>
+    {% for u in updates %}<span class="chip">{{ u.name }} → {{ u.pct }}%（{{ u.status }}）</span> {% endfor %}
+  {% endif %}
+  {% for r in results %}
+    <div class="lesson">
+      <div><strong>第 {{ forloop.counter }} 題</strong>（{{ r.q.type }}）
+        {% if r.correct %}<span class="chip mastered">答對</span>
+        {% else %}<span class="chip" style="background:#fde8e8;color:#b85450">答錯</span>{% endif %}
+      </div>
+      <div style="margin:4px 0">{{ r.q.question }}</div>
+      {% for opt in r.q.options %}
+        <div style="margin:2px 0">
+          {% if forloop.counter0 == r.q.answer_index %}<strong>【正解】</strong>
+          {% elif forloop.counter0 == r.choice %}<span style="color:#b85450">【你選，錯】</span>{% endif %}
+          {{ opt }}
+        </div>
+      {% endfor %}
+      <div class="muted" style="margin-top:4px">說明：{{ r.q.explanation }}</div>
+    </div>
+  {% endfor %}
+  <form hx-post="{% url 'core:chapter_test_start' doc.id %}" hx-target="#quizbox" hx-swap="innerHTML"
+        hx-disabled-elt="find button" hx-indicator="#rsp">
+    <button type="submit">再測一次</button>
+    <span id="rsp" class="htmx-indicator">出題中…</span>
+  </form>
+</div>

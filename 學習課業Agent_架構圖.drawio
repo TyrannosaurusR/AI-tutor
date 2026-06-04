@@ -1,0 +1,71 @@
+<mxfile host="app.diagrams.net" type="device">
+  <diagram name="學習課業Agent 架構" id="arch-1">
+    <mxGraphModel dx="900" dy="700" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="900" pageHeight="1200" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <mxCell id="title" value="學習課業 Agent — 系統架構（路 B：呼叫本機 claude CLI，無 API key）" style="text;html=1;fontSize=16;fontStyle=1;align=left;verticalAlign=middle;" vertex="1" parent="1">
+          <mxGeometry x="40" y="20" width="820" height="30" as="geometry" />
+        </mxCell>
+
+        <mxCell id="n1" value="教材　data/&lt;課程&gt;/&#10;PDF / PPTX / TXT / MD（每門課一個資料夾）" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="1">
+          <mxGeometry x="60" y="70" width="300" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="n2" value="① Ingestion 攝取&#10;結構感知切段：PDF 目錄(TOC)/token 預算切；PPTX 逐張+講者備忘稿；掃描偵測" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="60" y="160" width="300" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="n3" value="② Analyzer（map-reduce）&#10;逐段 map →去重→建概念依賴圖+大綱；每段存檢查點，中斷可續跑" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="60" y="260" width="300" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="n4" value="③ Planner&#10;Python 拓樸排序（保證先修順序）+ 分批請 LLM 切課、定 Bloom 目標" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="60" y="360" width="300" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="n5" value="④ 教學迴圈（每個概念）&#10;Explainer 蘇格拉底講解 → Feynman 逼出漏洞 → Quiz 出題批改" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" vertex="1" parent="1">
+          <mxGeometry x="60" y="460" width="300" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="n6" value="⑤ Reviewer 間隔複習&#10;依掌握度排程（間隔 1/3/7/16/35/90 天），列今天該複習的概念" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;" vertex="1" parent="1">
+          <mxGeometry x="60" y="560" width="300" height="70" as="geometry" />
+        </mxCell>
+
+        <mxCell id="orch" value="Orchestrator（learn 指令）&#10;依 LearnerState 自動串接 ④ 各階段、推進到下一概念" style="rounded=1;whiteSpace=wrap;html=1;dashed=1;fillColor=#fff2cc;strokeColor=#d6b656;" vertex="1" parent="1">
+          <mxGeometry x="60" y="660" width="300" height="60" as="geometry" />
+        </mxCell>
+
+        <mxCell id="cli" value="claude CLI（路 B）&#10;subprocess `claude -p`，沿用訂閱認證、無 API key；--json-schema 結構化輸出；--resume 續接；自動重試瞬斷" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;" vertex="1" parent="1">
+          <mxGeometry x="450" y="280" width="280" height="110" as="geometry" />
+        </mxCell>
+
+        <mxCell id="ls" value="LearnerState（每概念）&#10;掌握度（移動平均）、迷思概念、狀態、間隔複習排程" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;" vertex="1" parent="1">
+          <mxGeometry x="450" y="460" width="280" height="70" as="geometry" />
+        </mxCell>
+
+        <mxCell id="db" value="SQLite（Django ORM）&#10;Document · Section · Concept · ConceptEdge · Lesson · LearnerState · Message" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;" vertex="1" parent="1">
+          <mxGeometry x="450" y="70" width="280" height="90" as="geometry" />
+        </mxCell>
+
+        <mxCell id="ui" value="介面　Django + HTMX&#10;首頁(依課程)·儀表板·概念聊天·分析進度條 ＋ Admin ＋ CLI 指令(ingest/analyze/plan/teach/feynman/quiz/learn/review)" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="1">
+          <mxGeometry x="450" y="600" width="280" height="120" as="geometry" />
+        </mxCell>
+
+        <mxCell id="e1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;" edge="1" parent="1" source="n1" target="n2"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e2" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;" edge="1" parent="1" source="n2" target="n3"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e3" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;" edge="1" parent="1" source="n3" target="n4"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e4" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;" edge="1" parent="1" source="n4" target="n5"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e5" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;" edge="1" parent="1" source="n5" target="n6"><mxGeometry relative="1" as="geometry" /></mxCell>
+
+        <mxCell id="e6" value="調度" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=open;dashed=1;" edge="1" parent="1" source="orch" target="n5"><mxGeometry relative="1" as="geometry" /></mxCell>
+
+        <mxCell id="e7" value="呼叫 LLM" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;startArrow=oval;endArrow=block;" edge="1" parent="1" source="n3" target="cli"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e8" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;" edge="1" parent="1" source="n4" target="cli"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e9" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;" edge="1" parent="1" source="n5" target="cli"><mxGeometry relative="1" as="geometry" /></mxCell>
+
+        <mxCell id="e10" value="更新掌握度" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;" edge="1" parent="1" source="n5" target="ls"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e11" value="讀掌握度排程" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;" edge="1" parent="1" source="ls" target="n6"><mxGeometry relative="1" as="geometry" /></mxCell>
+
+        <mxCell id="e12" value="讀/寫" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=open;dashed=1;" edge="1" parent="1" source="n3" target="db"><mxGeometry relative="1" as="geometry" /></mxCell>
+        <mxCell id="e13" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=open;dashed=1;" edge="1" parent="1" source="ui" target="db"><mxGeometry relative="1" as="geometry" /></mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

@@ -1,0 +1,22 @@
+<div id="proc"
+     {% if status.running %}hx-get="{% url 'core:analyze_progress' status.doc.id %}"
+     hx-trigger="every 2s" hx-swap="outerHTML"{% endif %}>
+  {% if status.phase == "done" %}
+    <div class="muted">已分析 {{ status.total }} 段、規劃成 {{ status.n_lessons }} 課。</div>
+  {% elif status.phase == "analyzing" %}
+    <div>分析中… {{ status.analyzed }} / {{ status.total }} 段</div>
+    <div class="bar"><div class="fill" style="width: {{ status.pct }}%"></div></div>
+  {% elif status.phase == "planning" %}
+    <div>分析完成（{{ status.total }} 段），規劃課程中…</div>
+    <div class="bar"><div class="fill" style="width: 100%"></div></div>
+  {% elif status.phase == "paused" %}
+    <div class="muted">已分析 {{ status.analyzed }} / {{ status.total }} 段（未完成）。</div>
+    <form hx-post="{% url 'core:analyze_start' status.doc.id %}" hx-target="#proc" hx-swap="outerHTML">
+      <button type="submit">繼續分析並規劃</button>
+    </form>
+  {% else %}
+    <form hx-post="{% url 'core:analyze_start' status.doc.id %}" hx-target="#proc" hx-swap="outerHTML">
+      <button type="submit">開始分析這份教材（背景執行，可離開）</button>
+    </form>
+  {% endif %}
+</div>

@@ -1,0 +1,17 @@
+<form hx-post="{% url 'core:quiz_grade' concept.id %}" hx-target="#quizbox" hx-swap="innerHTML"
+      hx-disabled-elt="find button" hx-indicator="#gspin">
+  {% for q in questions %}
+    <div class="lesson">
+      <div><strong>第 {{ forloop.counter }} 題</strong>（{{ q.type }}）</div>
+      <div style="margin:6px 0">{{ q.question }}</div>
+      {% for opt in q.options %}
+        <label style="display:block;margin:3px 0;cursor:pointer">
+          <input type="radio" name="q_{{ forloop.parentloop.counter0 }}" value="{{ forloop.counter0 }}" required>
+          {{ opt }}
+        </label>
+      {% endfor %}
+    </div>
+  {% endfor %}
+  <button type="submit">送出作答</button>
+  <span id="gspin" class="htmx-indicator">批改中…</span>
+</form>

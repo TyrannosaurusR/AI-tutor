@@ -1,0 +1,15 @@
+{% extends "core/base.html" %}
+{% block title %}測驗：{{ concept.name }}{% endblock %}
+{% block content %}
+  <p><a href="{% url 'core:slide_detail' concept.id %}">← 回投影片：{{ concept.name }}</a></p>
+  <h2 style="margin:0">測驗：{{ concept.name }}</h2>
+  <p class="muted">{{ concept.summary }}</p>
+
+  <div id="quizbox">
+    <form hx-post="{% url 'core:quiz_start' concept.id %}" hx-target="#quizbox" hx-swap="innerHTML"
+          hx-disabled-elt="find button" hx-indicator="#qspin">
+      <button type="submit">開始測驗</button>
+      <span id="qspin" class="htmx-indicator">出題中…</span>
+    </form>
+  </div>
+{% endblock %}
